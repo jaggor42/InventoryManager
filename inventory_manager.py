@@ -107,6 +107,17 @@ def add_item(inventory):
 
     print("Item added successfully.")
 
+def update_item_quantity(inventory, item_number, new_quantity):
+    """Update an item's quantity after validation."""
+    if item_number < 1 or item_number > len(inventory):
+        return False
+
+    if new_quantity < 0:
+        return False
+
+    inventory[item_number - 1]["quantity"] = new_quantity
+    return True
+
 
 def update_quantity(inventory):
     """Update the quantity of an existing inventory item."""
@@ -136,12 +147,19 @@ def update_quantity(inventory):
 
     new_quantity = int(quantity_input)
 
+    update_item_quantity(inventory, item_number, new_quantity)
     item = inventory[item_number - 1]
-    item["quantity"] = new_quantity
 
     save_inventory(inventory, INVENTORY_FILE)
 
     print(f"{item['name']} quantity updated to {new_quantity}.")
+
+def remove_item_by_number(inventory, item_number):
+    """Remove an item using its displayed number."""
+    if item_number < 1 or item_number > len(inventory):
+        return None
+
+    return inventory.pop(item_number - 1)
 
 
 def remove_item(inventory):
@@ -164,7 +182,7 @@ def remove_item(inventory):
         print("Item number is out of range.")
         return
 
-    removed_item = inventory.pop(item_number - 1)
+    removed_item = remove_item_by_number(inventory, item_number)
 
     save_inventory(inventory, INVENTORY_FILE)
 

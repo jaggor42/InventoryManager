@@ -2,7 +2,10 @@ import pytest
 from inventory_manager import (
     load_inventory,
     save_inventory,
-    find_matching_items
+    find_matching_items,
+    remove_item_by_number,
+    update_item_quantity,
+    validate_new_item
 )
 
 
@@ -94,3 +97,111 @@ def test_search_inventory(sample_inventory, term, expected):
     result = find_matching_items(sample_inventory, term)
 
     assert [item["name"] for item in result] == expected
+
+
+@pytest.mark.parametrize(
+    "item_number",
+    [1, 2, 4],
+    ids=["first-item", "middle-item", "last-item"]
+)
+def test_remove_valid_item(sample_inventory, item_number):
+    # Arrange
+    expected = sample_inventory.copy()
+    expected_removed = expected.pop(item_number - 1)
+
+    # Act
+    removed = remove_item_by_number(sample_inventory, item_number)
+
+    # Assert
+    assert removed == expected_removed
+    assert sample_inventory == expected
+
+
+@pytest.mark.parametrize(
+    "item_number",
+    [0, -1, 5],
+    ids=["zero", "negative", "out-of-range"]
+)
+def test_remove_invalid_item(sample_inventory, item_number):
+    original = sample_inventory.copy()
+
+    result = remove_item_by_number(sample_inventory, item_number)
+
+    assert result is None
+    assert sample_inventory == original
+
+
+@pytest.mark.parametrize(
+    "quantity",
+    [10, 0],
+    ids=["valid-quantity", "zero-quantity"]
+)
+def test_update_valid_quantity(sample_inventory, quantity):
+    expected = [item.copy() for item in sample_inventory]
+    expected[0]["quantity"] = quantity
+
+    result = update_item_quantity(sample_inventory, 1, quantity)
+
+    assert result is True
+    assert sample_inventory == expected
+
+
+@pytest.mark.parametrize(
+    "item_number, quantity",
+    [(0, 10), (-1, 10), (5, 10), (1, -1)],
+    ids=["zero-index", "negative-index", "out-of-range", "negative-quantity"]
+)
+def test_update_invalid_quantity(sample_inventory, item_number, quantity):
+    original = [item.copy() for item in sample_inventory]
+
+    result = update_item_quantity(
+        sample_inventory, item_number, quantity
+    )
+
+    assert result is False
+    assert sample_inventory == original
+
+@pytest.mark.parametrize(
+    "name, category, quantity, expected",
+    [
+        ("Keyboard", "Electronics", 10, None),
+        ("", "Electronics", 10, "Invalid item name."),
+        ("Keyboard", "", 10, "Invalid category."),
+        ("Key|board", "Electronics", 10, "Invalid item name."),
+        ("Keyboard", "Elec|tronics", 10, "Invalid category."),
+        ("Keyboard", "Electronics", -1,
+         "Quantity must be a nonnegative whole number."),
+        ("Notebook", "Electronics", 10,
+         "An item with this name already exists."),
+        ("NOTEBOOK", "Electronics", 10,
+         "An item with this name already exists."),
+        ("Keyboard", "Electronics", "abc",
+         "Quantity must be a nonnegative whole number."),
+        ("Keyboard", "Electronics", 0, None)
+    ],
+    ids=[
+        "valid-item",
+        "empty-name",
+        "empty-category",
+        "invalid-name-character",
+        "invalid-category-character",
+        "negative-quantity",
+        "duplicate-name",
+        "case-insensitive-duplicate",
+        "nonnumeric-quantity",
+        "zero-quantity"
+    ]
+)
+def test_validate_new_item(
+    sample_inventory, name, category, quantity, expected
+):
+    # Arrange
+    inventory = sample_inventory
+
+    # Act
+    result = validate_new_item(
+        inventory, name, category, quantity
+    )
+
+    # Assert
+    assert result == expected
