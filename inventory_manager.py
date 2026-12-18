@@ -68,38 +68,42 @@ def view_inventory(inventory):
     for number, item in enumerate(inventory, start=1):
         print(f"{number}. {item['name']} | {item['category']} | Quantity: {item['quantity']}")
 
+def validate_new_item(inventory, name, category, quantity):
+    """Validate a new inventory item."""
+    if not name.strip() or "|" in name:
+        return "Invalid item name."
+
+    for item in inventory:
+        if item["name"].lower() == name.lower():
+            return "An item with this name already exists."
+
+    if not category.strip() or "|" in category:
+        return "Invalid category."
+
+    if not str(quantity).isdecimal():
+        return "Quantity must be a nonnegative whole number."
+
+    return None
+
 
 def add_item(inventory):
     """Add a new inventory item after validating user input."""
     name = input("Enter the item name: ").strip()
-
-    if not name or "|" in name:
-        print("Invalid item name.")
-        return
-
-    for item in inventory:
-        if item["name"].lower() == name.lower():
-            print("An item with this name already exists.")
-            return
-
     category = input("Enter the category: ").strip()
-
-    if not category or "|" in category:
-        print("Invalid category.")
-        return
-
     quantity_input = input("Enter the quantity: ").strip()
 
-    if not quantity_input.isdecimal():
-        print("Quantity must be a nonnegative whole number.")
-        return
+    error = validate_new_item(
+        inventory, name, category, quantity_input
+    )
 
-    quantity = int(quantity_input)
+    if error is not None:
+        print(error)
+        return
 
     item = {
         "name": name,
         "category": category,
-        "quantity": quantity
+        "quantity": int(quantity_input)
     }
 
     inventory.append(item)
@@ -225,12 +229,12 @@ def search_inventory(inventory):
         print(f"{number}. {item['name']} | {item['category']} | Quantity: {item['quantity']}")
 
 
-def display_summary(inventory):
-    """Display inventory totals, low-stock items, and category counts."""
-    unique_items = len(inventory)
+def calculate_summary(inventory):
+    """Calculate inventory statistics."""
+    total_items = len(inventory)
     total_quantity = 0
     low_stock = 0
-    categories = {}
+    category_counts = {}
 
     for item in inventory:
         total_quantity += item["quantity"]
@@ -239,20 +243,28 @@ def display_summary(inventory):
             low_stock += 1
 
         category = item["category"].lower()
+        category_counts[category] = category_counts.get(category, 0) + 1
 
-        if category in categories:
-            categories[category] += 1
-        else:
-            categories[category] = 1
+    return {
+        "total_items": total_items,
+        "total_quantity": total_quantity,
+        "low_stock": low_stock,
+        "category_counts": category_counts
+    }
+
+
+def display_summary(inventory):
+    """Display inventory statistics."""
+    summary = calculate_summary(inventory)
 
     print("\nInventory Summary")
-    print(f"Unique items: {unique_items}")
-    print(f"Total quantity: {total_quantity}")
-    print(f"Low-stock items: {low_stock}")
+    print(f"Unique items: {summary['total_items']}")
+    print(f"Total quantity: {summary['total_quantity']}")
+    print(f"Low-stock items: {summary['low_stock']}")
 
-    print("\nItems by category:")
+    print("\nCategory Counts:")
 
-    for category, count in categories.items():
+    for category, count in summary["category_counts"].items():
         print(f"{category.title()}: {count}")
 
 def main():

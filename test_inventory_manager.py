@@ -5,7 +5,8 @@ from inventory_manager import (
     find_matching_items,
     remove_item_by_number,
     update_item_quantity,
-    validate_new_item
+    validate_new_item,
+    calculate_summary
 )
 
 
@@ -205,3 +206,61 @@ def test_validate_new_item(
 
     # Assert
     assert result == expected
+
+def test_inventory_summary(sample_inventory):
+    # Arrange
+    inventory = sample_inventory
+
+    # Act
+    result = calculate_summary(inventory)
+
+    # Assert
+    assert result["total_items"] == 4
+    assert result["total_quantity"] == 46
+    assert result["low_stock"] == 1
+    assert result["category_counts"] == {
+        "electronics": 2,
+        "classroom supplies": 1,
+        "office supplies": 1
+    }
+
+
+def test_empty_inventory_summary():
+    inventory = []
+
+    result = calculate_summary(inventory)
+
+    assert result == {
+        "total_items": 0,
+        "total_quantity": 0,
+        "low_stock": 0,
+        "category_counts": {}
+    }
+
+
+def test_category_counts_ignore_capitalization(sample_inventory):
+    sample_inventory[1]["category"] = "ELECTRONICS"
+
+    result = calculate_summary(sample_inventory)
+
+    assert result["category_counts"]["electronics"] == 2
+    assert len(result["category_counts"]) == 3
+
+
+@pytest.mark.parametrize(
+    "quantity, expected",
+    [(4, 1), (5, 0)],
+    ids=["below-low-stock-boundary", "at-low-stock-boundary"]
+)
+def test_low_stock_boundary(quantity, expected):
+    inventory = [
+        {
+            "name": "Notebook",
+            "category": "Supplies",
+            "quantity": quantity
+        }
+    ]
+
+    result = calculate_summary(inventory)
+
+    assert result["low_stock"] == expected
