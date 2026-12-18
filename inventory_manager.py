@@ -69,7 +69,6 @@ def view_inventory(inventory):
         print(f"{number}. {item['name']} | {item['category']} | Quantity: {item['quantity']}")
 
 
-
 def add_item(inventory):
     """Add a new inventory item after validating user input."""
     name = input("Enter the item name: ").strip()
@@ -109,7 +108,6 @@ def add_item(inventory):
     print("Item added successfully.")
 
 
-
 def update_quantity(inventory):
     """Update the quantity of an existing inventory item."""
     if not inventory:
@@ -146,7 +144,6 @@ def update_quantity(inventory):
     print(f"{item['name']} quantity updated to {new_quantity}.")
 
 
-
 def remove_item(inventory):
     """Remove an inventory item using its displayed number."""
     if not inventory:
@@ -174,6 +171,21 @@ def remove_item(inventory):
     print(f"Item removed: {removed_item['name']}")
 
 
+def find_matching_items(inventory, search_term):
+    """Return matching inventory items regardless of capitalization."""
+    search_term = search_term.strip().lower()
+
+    if not search_term:
+        return []
+
+    matches = []
+
+    for item in inventory:
+        if search_term in item["name"].lower():
+            matches.append(item)
+
+    return matches
+
 
 def search_inventory(inventory):
     """Search inventory items by name, ignoring capitalization."""
@@ -183,11 +195,7 @@ def search_inventory(inventory):
         print("Search term cannot be empty.")
         return
 
-    matches = []
-
-    for item in inventory:
-        if search_term.lower() in item["name"].lower():
-            matches.append(item)
+    matches = find_matching_items(inventory, search_term)
 
     if not matches:
         print("No inventory items matched your search.")
@@ -197,7 +205,6 @@ def search_inventory(inventory):
 
     for number, item in enumerate(matches, start=1):
         print(f"{number}. {item['name']} | {item['category']} | Quantity: {item['quantity']}")
-
 
 
 def display_summary(inventory):
