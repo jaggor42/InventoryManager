@@ -35,7 +35,7 @@ def load_inventory(filename):
                     item = {
                         "name": name,
                         "category": category,
-                        "quantity": int(quantity)
+                        "quantity": int(quantity),
                     }
 
                     inventory.append(item)
@@ -66,7 +66,10 @@ def view_inventory(inventory):
     print("\nInventory:")
 
     for number, item in enumerate(inventory, start=1):
-        print(f"{number}. {item['name']} | {item['category']} | Quantity: {item['quantity']}")
+        print(
+            f"{number}. {item['name']} | {item['category']} | Quantity: {item['quantity']}"
+        )
+
 
 def validate_new_item(inventory, name, category, quantity):
     """Validate a new inventory item."""
@@ -92,24 +95,19 @@ def add_item(inventory):
     category = input("Enter the category: ").strip()
     quantity_input = input("Enter the quantity: ").strip()
 
-    error = validate_new_item(
-        inventory, name, category, quantity_input
-    )
+    error = validate_new_item(inventory, name, category, quantity_input)
 
     if error is not None:
         print(error)
         return
 
-    item = {
-        "name": name,
-        "category": category,
-        "quantity": int(quantity_input)
-    }
+    item = {"name": name, "category": category, "quantity": int(quantity_input)}
 
     inventory.append(item)
     save_inventory(inventory, INVENTORY_FILE)
 
     print("Item added successfully.")
+
 
 def update_item_quantity(inventory, item_number, new_quantity):
     """Update an item's quantity after validation."""
@@ -157,6 +155,7 @@ def update_quantity(inventory):
     save_inventory(inventory, INVENTORY_FILE)
 
     print(f"{item['name']} quantity updated to {new_quantity}.")
+
 
 def remove_item_by_number(inventory, item_number):
     """Remove an item using its displayed number."""
@@ -226,7 +225,9 @@ def search_inventory(inventory):
     print("\nSearch Results:")
 
     for number, item in enumerate(matches, start=1):
-        print(f"{number}. {item['name']} | {item['category']} | Quantity: {item['quantity']}")
+        print(
+            f"{number}. {item['name']} | {item['category']} | Quantity: {item['quantity']}"
+        )
 
 
 def calculate_summary(inventory):
@@ -249,7 +250,7 @@ def calculate_summary(inventory):
         "total_items": total_items,
         "total_quantity": total_quantity,
         "low_stock": low_stock,
-        "category_counts": category_counts
+        "category_counts": category_counts,
     }
 
 
@@ -266,6 +267,7 @@ def display_summary(inventory):
 
     for category, count in summary["category_counts"].items():
         print(f"{category.title()}: {count}")
+
 
 def main():
     """Run the Inventory Manager menu until the user exits."""
